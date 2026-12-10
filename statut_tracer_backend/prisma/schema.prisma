@@ -1,0 +1,92 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum PlanType {
+  FREE
+  PRO
+}
+
+enum TicketStatus {
+  RECEIVED
+  IN_PROGRESS
+  READY
+  ARCHIVED
+}
+
+model Tenant {
+  id             String   @id @default(uuid())
+  name           String
+  logoUrl        String?
+  whatsappNumber String?
+  plan           PlanType @default(FREE)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  users   User[]
+  tickets Ticket[]
+}
+
+model User {
+  id           String   @id @default(uuid())
+  tenantId     String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("OWNER")
+  createdAt    DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}
+
+model Ticket {
+  id               String       @id @default(uuid())
+  tenantId         String
+  trackingCode     String       @unique
+  clientName       String
+  clientPhone      String
+  deviceType       String
+  issueDescription String       @db.Text
+  estimatedPrice   Decimal      @db.Decimal(10, 2)
+  status           TicketStatus @default(RECEIVED)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  tenant  Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  history TicketHistory[]
+  notes   TicketNote[]
+
+  @@index([tenantId, status])
+  @@index([tenantId, createdAt])
+}
+
+model TicketHistory {
+  id        String       @id @default(uuid())
+  ticketId  String
+  status    TicketStatus
+  changedAt DateTime     @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, changedAt])
+}
+
+model TicketNote {
+  id        String   @id @default(uuid())
+  ticketId  String
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+}
