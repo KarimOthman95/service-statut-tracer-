@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { PublicTrackingService } from '../../core/services/public-tracking.service';
 import { PublicTicket, formatWhatsAppUrl, resolveAssetUrl } from '../../core/models/api.models';
-import { environment } from '../../../environments/environment';
+import { environment } from '../../../environments/environment.prod';
 import { BrandLogoComponent } from '../../shared/components/brand-logo.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
 import { StatusStepperComponent } from '../../shared/components/status-stepper.component';

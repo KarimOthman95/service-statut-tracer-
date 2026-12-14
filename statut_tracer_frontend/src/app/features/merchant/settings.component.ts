@@ -2,7 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TenantService } from '../../core/services/tenant.service';
 import { resolveAssetUrl } from '../../core/models/api.models';
-import { environment } from '../../../environments/environment';
+import { environment } from '../../../environments/environment.prod';
 import { StatusStepperComponent } from '../../shared/components/status-stepper.component';
 
 @Component({
